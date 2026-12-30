@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: sudoku-solitaire
-    runtime: go
-    plan: free
-    region: singapore
-    buildCommand: go build -o app .
-    startCommand: ./app

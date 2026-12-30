@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>遊戲室</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Num;font-weight:500;src:url(num5.woff2)}@font-face{font-family:Num;font-weight:800;src:url(num8.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#f1f1ef,#1b1c1d);--paper:light-dark(#fff,#242627);--ink:light-dark(#2b2d2f,#dcdddc);--mute:light-dark(#63676a,#a0a4a6);--line:light-dark(#d3d4d1,#3d4042);--soft:light-dark(#e6e6e2,#313436);--sel:light-dark(#cfd8df,#465560);--same:light-dark(#e0e6ea,#36414a);--rel:light-dark(#f5f6f5,#2a2d2f);--acc:light-dark(#3f5a70,#9db8cc);--on:light-dark(#fff,#1b1c1d);--bad:light-dark(#a8483f,#e39a92);--badbg:light-dark(#f6e6e3,#462c2a);--num:Num,"Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}h1{font-size:26px;line-height:1.2}h2{font-size:18px}h3{font-size:16px}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{border:0;background:var(--soft);padding:0 16px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{white-space:nowrap}button.go{background:var(--acc);color:var(--on)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+input{border:1px solid var(--line);background:var(--paper);padding:0 12px;width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;align-content:start}
+.wrap{max-width:1000px;margin:auto;padding:24px 14px 40px;display:grid;gap:14px}
+.dot{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font:500 14px/1 var(--num)}
+#home{max-width:520px}#code{font:500 22px var(--num);letter-spacing:.12em;flex:1}
+#top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px}#no{font:500 52px/1 var(--num)}
+#qr{width:132px;background:#fff;border-radius:6px}#qr svg{display:block;width:100%;height:auto}
+.who{display:flex;flex-wrap:wrap;gap:8px}.who li{background:var(--soft);border-radius:8px;padding:6px 10px;display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}.off{opacity:.5}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.list button{white-space:normal;display:grid;grid-template-columns:34px 1fr;gap:2px 10px;text-align:left;padding:10px 12px;align-items:center;background:var(--soft);min-height:76px}
+.list button svg{grid-row:1/3;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.list small{font-weight:400;font-size:13px;line-height:1.3}.list em{grid-column:1/3;font-weight:400;font-size:13px;line-height:1.3;font-style:normal}
+.list button[aria-pressed=true]{background:var(--sel);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts button[aria-pressed=true]{background:var(--sel);color:var(--ink)}
+#room .start{position:sticky;bottom:10px;z-index:2;box-shadow:0 2px 14px #0002}
+#game{max-width:1000px;margin:auto;padding:8px 10px 16px}
+#hd{display:flex;gap:8px;align-items:center;margin-bottom:6px}#hd b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;color:var(--mute)}#hd button{min-height:36px;padding:0 10px;font-size:14px}
+#clock{font:500 24px/1 var(--num);font-variant-numeric:tabular-nums}
+#strip{display:grid;margin-bottom:8px}
+#strip li{position:relative;display:flex;gap:8px;align-items:center;height:28px;padding:0 6px;border-radius:6px;color:var(--mute);font-size:14px}
+#strip .nm{width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#strip .ln{flex:1;height:2px;background:var(--line);position:relative}#strip .ln::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--mute);transition:width .4s}
+#strip .ln .dot{position:absolute;top:-9px;left:calc(var(--p,0%) - 10px);width:20px;height:20px;transition:left .4s}
+#strip .nt{min-width:52px;text-align:right}#strip .turn{background:var(--soft);color:var(--ink)}
+#strip.chips{display:flex;flex-wrap:wrap;gap:4px}#strip.chips .nm{width:auto;max-width:96px}#strip.chips .ln{display:none}#strip.chips .nt{min-width:0}#strip.chips li{background:var(--paper);border:1px solid var(--line)}#strip.chips .turn{background:var(--sel)}
+#say{min-height:24px;color:var(--mute);text-align:center;margin-top:6px}
+#cd{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);font:500 88px/1.1 var(--num);z-index:5}#cd small{font:400 16px/1.5 "Noto Sans TC",sans-serif;color:var(--mute);max-width:420px;padding:0 20px;white-space:pre-line}
+dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:20px;width:min(460px,calc(100% - 24px))}dialog::backdrop{background:#0006}
+#rank{margin:12px 0}#rank li{display:grid;grid-template-columns:18px 22px minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 2px}#rank b{font:500 20px/1 var(--num)}#rank .t{text-align:right;font:500 20px/1.1 var(--num)}#rank small{display:block;font:400 13px/1.3 "Noto Sans TC",sans-serif;color:var(--mute)}
+.side{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pad button{background:var(--paper);border:1px solid var(--line);font:500 26px/1 var(--num);min-height:54px;padding:0}.pad small{display:block;font:400 13px/1 var(--num);margin-top:3px;color:var(--mute)}
+.tools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:8px}.tools button{padding:0 4px}
+@media(max-width:700px){.side{grid-template-columns:minmax(0,1fr);gap:8px}.pad{grid-template-columns:repeat(var(--n,9),minmax(0,1fr));gap:4px}#top{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:repeat(2,minmax(0,1fr))}.list button{padding:8px;grid-template-columns:28px 1fr}.list button svg{width:28px;height:28px}.list button{min-height:62px}#room .start{padding:10px 12px;gap:8px;bottom:6px}#room .start>div>div:first-child{flex:none!important}#gd{display:none}.opts button{padding:0 11px;min-height:40px}#room{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="home" class="wrap">
+  <div><h1>遊戲室</h1><p class="mute">開一間房，把網址傳給朋友，一起玩九款遊戲</p></div>
+  <section class="card">
+    <label for="nick"><b>你的名字</b></label><input id="nick" maxlength="8" autocomplete="off">
+    <button class="go" id="mk">開新房間</button>
+    <div class="row"><label for="code">或輸入房號</label><input id="code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"><button id="join">加入</button></div>
+    <p id="msg" role="status" class="mute"></p>
+  </section>
+</main>
+<main id="room" class="wrap" hidden>
+  <section class="card"><div id="top"><div class="row"><div id="qr"></div><div><span class="mute">房號</span><div id="no"></div><button id="copy" style="margin-top:8px">複製邀請網址</button></div></div><div style="display:grid;gap:8px;align-content:start"><h2>房裡的人</h2><ul class="who" id="who"></ul><p id="rmsg" class="mute" role="status"></p></div></div></section>
+  <section class="card"><h2>競賽</h2><div class="list" id="gv"></div><h2>合作</h2><div class="list" id="gc"></div></section>
+  <section class="card start"><div class="row" style="justify-content:space-between"><div style="flex:1 1 240px"><b id="gn"></b><p id="gd" class="mute"></p></div><div class="opts" id="opts"></div></div><div class="row"><button class="go" id="start" style="flex:1">開始</button><button id="backg" hidden>回到這局</button><button id="leave">離開房間</button></div></section>
+</main>
+<main id="game" hidden>
+  <div id="hd"><b id="info"></b><span id="clock" role="timer"></span><button id="rule">規則</button><button id="quit"></button></div>
+  <ul id="strip" aria-label="玩家"></ul><div id="stage"></div><p id="say" role="status"></p>
+</main>
+<div id="cd" hidden></div>
+<dialog id="dlg"><h2 id="dt"></h2><ol id="rank"></ol><p id="dn" class="mute"></p><div class="row" style="margin-top:12px"><button class="go" id="again">再來一局</button><button id="toroom">換遊戲</button><button id="look">看畫面</button></div></dialog>
+<dialog id="help"><h2 id="ht"></h2><p id="hp" style="margin:10px 0 14px;white-space:pre-line"></p><button class="go" id="hx">知道了</button></dialog>
+<script src="qrcode.js"></script><script src="core.js"></script><script src="g-sudoku.js"></script><script src="g-solitaire.js"></script><script src="g-mines.js"></script><script src="g-blocks.js"></script><script src="g-bigtwo.js"></script><script src="g-jigsaw.js"></script><script src="g-draw.js"></script><script>boot()</script>
+</body>
+</html>
